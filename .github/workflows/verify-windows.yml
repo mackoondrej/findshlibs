@@ -1,0 +1,27 @@
+name: Verify Windows module enumeration
+on:
+  push:
+    branches: [verify/windows-module-enumeration]
+permissions:
+  contents: read
+jobs:
+  native-tests:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - revision: c2a9a34dab397e5c5a2639118f298d87ac1e5265
+            bindings: winapi
+          - revision: 08c5ca5ca9d7d9739816ad9d062ad0edbfa97e24
+            bindings: windows-sys
+    name: ${{ matrix.bindings }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ matrix.revision }}
+          persist-credentials: false
+      - run: cargo +stable test
+      - if: ${{ !cancelled() }}
+        run: cargo +stable test --release
